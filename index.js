@@ -18,7 +18,7 @@ const snakeBorder = "black";
 const unitSize = 25;
 
 const visibilityRadius = 80;
-const timeLeft = 60;
+let timeLeft = 60;
 let timerInterval;
 let gameLoopTimeout;
 
@@ -59,13 +59,13 @@ function gameStart() {
 function nextTick() {
      if(running) {
         setTimeout(() => {
-            chaningDirection = false;
+            changingDirection = false;
             clearBoard();
             drawFood();
             moveSnake();
             drawSnake();
             applyFogOfWar();
-            checkGameover();
+            checkGameOver();
             nextTick();
         }, gameSpeed);
     }
@@ -103,7 +103,7 @@ function applyFogOfWar() {
     ctx.drawImage(fogCanvas, 0, 0);
 }
 
-function startTime () {
+function startTimer () {
     clearInterval(timerInterval);
     timerInterval = setInterval(() => {
         if (running) {
@@ -120,24 +120,18 @@ function startTime () {
 }
 
 function clearBoard() {
-    function randomFood(min, max) {
-    return Math.floor(Math.random() * ((max - min) / unitSize)) + min;
-    }
+    ctx.fillStyle = boardBackground;
+    ctx.fillRect(0, 0, gameWidth, gameHeight);
+}
 
-    foodX = randomFood(0, gameWidth - unitSize);
-    foodY = randomFood(0, gameHeight - unitSize);
+function createFood() {
+    foodX = Math.floor(Math.random() * (gameWidth / unitSize)) * unitSize;
+    foodY = Math.floor(Math.random() * (gameHeight / unitSize)) * unitSize;
 
     let rand = Math.random();
-    if (rand < 0.1) {
-        foodType = "gold";
-        foodColor = "gold";
-    } else if (rand < 0.3) {
-        foodType = "purple";
-        foodColor = "purple";
-    } else {
-        foodType = "red";
-        foodColor = "red";
-    }
+    if (rand < 0.1)       { foodType = "gold";   foodColor = "gold"; }
+    else if (rand < 0.3)  { foodType = "purple";  foodColor = "purple"; }
+    else                  { foodType = "normal";  foodColor = "red"; }
 }
 
 function drawFood() {
@@ -160,7 +154,7 @@ function moveSnake() {
             playSound("eatPowerup"); 
         } else if (foodType === "purple") {
             score += 2;
-            gameSpeed = Math.min(gameSpeed - 15, 40);
+            gameSpeed = Math.max(gameSpeed - 15, 40)
             playSound("eatPowerup");
         } else {
             score += 1;
@@ -257,7 +251,7 @@ function resetGame() {
 
     running = false;
 
-    setTimerText(() => { gameStart(); }, 100);
+    setTimeout(() => { gameStart(); }, 100);
 
 }
 
